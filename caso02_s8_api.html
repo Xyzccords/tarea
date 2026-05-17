@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Caso 02 — Sesión 08 | APIs REST</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#f5f5f0; font-family:'Georgia',serif; color:#1a1a1a; padding:40px 30px; max-width:820px; margin:0 auto; }
+  header { border-bottom:2px solid #1a1a1a; padding-bottom:14px; margin-bottom:36px; }
+  header p.meta { font-family:monospace; font-size:11px; color:#888; margin-bottom:6px; }
+  header h1 { font-size:22px; font-weight:normal; letter-spacing:-0.5px; }
+  header h1 span { font-weight:bold; }
+  .caso { border-top:1px solid #ccc; padding:28px 0; }
+  .caso h2 { font-size:13px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; font-family:monospace; }
+  .caso p { font-size:13px; color:#444; line-height:1.7; margin-bottom:16px; }
+  .endpoint { font-family:monospace; font-size:12px; background:#eee; border-left:3px solid #1a1a1a; padding:8px 12px; margin-bottom:16px; color:#333; }
+  .endpoint .method { font-weight:bold; margin-right:8px; }
+  .get { color:#2a6a2a; } .post { color:#8a2a2a; }
+  input, select { font-family:monospace; font-size:12px; background:#fff; border:1px solid #bbb; color:#1a1a1a; padding:7px 10px; width:100%; margin-bottom:8px; outline:none; }
+  input:focus, select:focus { border-color:#1a1a1a; }
+  .row { display:flex; gap:8px; } .row input { flex:1; }
+  button { font-family:monospace; font-size:12px; background:#1a1a1a; color:#f5f5f0; border:none; padding:8px 18px; cursor:pointer; letter-spacing:0.5px; }
+  button:hover { background:#333; }
+  .status { font-family:monospace; font-size:11px; margin:10px 0 4px; color:#888; }
+  .status .ok { color:#2a6a2a; } .status .err { color:#8a2a2a; } .status .loading { color:#888; }
+  .response { font-family:monospace; font-size:11px; background:#fff; border:1px solid #ccc; padding:14px; white-space:pre-wrap; word-break:break-all; line-height:1.7; min-height:52px; max-height:240px; overflow-y:auto; color:#333; }
+  footer { border-top:1px solid #ccc; margin-top:40px; padding-top:12px; font-family:monospace; font-size:10px; color:#aaa; display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<header>
+  <p class="meta">Sistemas de Información Empresarial · UTP · Ciclo Marzo 2026</p>
+  <h1><span>Caso 02</span> — Sesión 08 · Consumo de APIs REST</h1>
+</header>
+
+<div class="caso">
+  <h2>01 · Consultar un recurso — GET</h2>
+  <p>Una app consulta información de un producto a una API externa. Usamos PokeAPI como ejemplo de API REST pública y documentada.</p>
+  <div class="endpoint"><span class="method get">GET</span> https://pokeapi.co/api/v2/pokemon/{nombre}</div>
+  <input type="text" id="poke-input" placeholder="pikachu, charizard, mewtwo..." value="pikachu"/>
+  <button onclick="consultarPokemon()">Enviar solicitud</button>
+  <div class="status" id="poke-status"></div>
+  <div class="response" id="poke-response">// La respuesta aparecerá aquí</div>
+</div>
+
+<div class="caso">
+  <h2>02 · Datos en tiempo real — GET</h2>
+  <p>Una empresa de delivery consulta el clima antes de asignar rutas. Usamos Open-Meteo, API meteorológica gratuita con datos en tiempo real.</p>
+  <div class="endpoint"><span class="method get">GET</span> https://api.open-meteo.com/v1/forecast?latitude={lat}&amp;longitude={lon}&amp;current_weather=true</div>
+  <select id="ciudad-select">
+    <option value="-12.05,-77.04">Lima</option>
+    <option value="-8.11,-79.02">Trujillo</option>
+    <option value="-16.39,-71.53">Arequipa</option>
+    <option value="-13.52,-71.97">Cusco</option>
+    <option value="-5.19,-80.63">Piura</option>
+  </select>
+  <button onclick="consultarClima()">Enviar solicitud</button>
+  <div class="status" id="clima-status"></div>
+  <div class="response" id="clima-response">// La respuesta aparecerá aquí</div>
+</div>
+
+<div class="caso">
+  <h2>03 · Consultar datos de un país — GET</h2>
+  <p>Un sistema de e-commerce valida el país del cliente para calcular impuestos y moneda local. Usamos REST Countries API.</p>
+  <div class="endpoint"><span class="method get">GET</span> https://restcountries.com/v3.1/name/{pais}</div>
+  <input type="text" id="pais-input" placeholder="peru, chile, colombia..." value="peru"/>
+  <button onclick="consultarPais()">Enviar solicitud</button>
+  <div class="status" id="pais-status"></div>
+  <div class="response" id="pais-response">// La respuesta aparecerá aquí</div>
+</div>
+
+<div class="caso">
+  <h2>04 · Crear un recurso — POST</h2>
+  <p>Una app de delivery registra un nuevo pedido enviando datos al servidor. Usamos JSONPlaceholder, API de prueba que acepta POST reales.</p>
+  <div class="endpoint"><span class="method post">POST</span> https://jsonplaceholder.typicode.com/posts</div>
+  <div class="row">
+    <input type="text" id="post-cliente" placeholder="Nombre del cliente" value="María Torres"/>
+    <input type="text" id="post-producto" placeholder="Producto" value="Lomo saltado"/>
+  </div>
+  <div class="row">
+    <input type="number" id="post-precio" placeholder="Precio S/" value="28.50"/>
+    <input type="text" id="post-direccion" placeholder="Dirección" value="Av. Arequipa 2350, Lima"/>
+  </div>
+  <button onclick="crearPedido()">Enviar solicitud</button>
+  <div class="status" id="post-status"></div>
+  <div class="response" id="post-response">// La respuesta aparecerá aquí</div>
+</div>
+
+<footer>
+  <span>SIE · Caso Práctico 02 · Sesión 08</span>
+  <span>Universidad Tecnológica del Perú · Ciclo Marzo 2026</span>
+</footer>
+
+<script>
+  function setStatus(id, code) {
+    const el = document.getElementById(id);
+    if (code === 0) { el.innerHTML = 'Estado: <span class="loading">enviando solicitud...</span>'; return; }
+    const ok = code >= 200 && code < 300;
+    el.innerHTML = `Estado: <span class="${ok?'ok':'err'}">HTTP ${code} — ${ok?'OK':'Error'}</span>`;
+  }
+  function setResponse(id, data) { document.getElementById(id).textContent = JSON.stringify(data, null, 2); }
+  function setLoading(rid, sid) { document.getElementById(rid).textContent = '// Esperando respuesta del servidor...'; setStatus(sid, 0); }
+
+  async function consultarPokemon() {
+    const nombre = document.getElementById('poke-input').value.trim().toLowerCase();
+    if (!nombre) return;
+    setLoading('poke-response','poke-status');
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`);
+      setStatus('poke-status', res.status);
+      const data = await res.json();
+      if (!res.ok) { setResponse('poke-response', data); return; }
+      setResponse('poke-response', { nombre:data.name, id:data.id, altura:data.height+' dm', peso:data.weight+' hg', tipos:data.types.map(t=>t.type.name), habilidades:data.abilities.map(a=>a.ability.name), stats:data.stats.map(s=>({stat:s.stat.name,valor:s.base_stat})) });
+    } catch(e) { setStatus('poke-status',500); setResponse('poke-response',{error:e.message}); }
+  }
+
+  async function consultarClima() {
+    const [lat,lon] = document.getElementById('ciudad-select').value.split(',');
+    const ciudad = document.getElementById('ciudad-select').selectedOptions[0].text;
+    setLoading('clima-response','clima-status');
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=America%2FLima`);
+      setStatus('clima-status', res.status);
+      const data = await res.json();
+      const cw = data.current_weather;
+      setResponse('clima-response', { ciudad, temperatura:cw.temperature+' °C', viento:cw.windspeed+' km/h', direccion_viento:cw.winddirection+'°', condicion:cw.weathercode===0?'Despejado':cw.weathercode<=3?'Parcialmente nublado':'Variable', hora_consulta:cw.time });
+    } catch(e) { setStatus('clima-status',500); setResponse('clima-response',{error:e.message}); }
+  }
+
+  async function consultarPais() {
+    const pais = document.getElementById('pais-input').value.trim().toLowerCase();
+    if (!pais) return;
+    setLoading('pais-response','pais-status');
+    try {
+      const res = await fetch(`https://restcountries.com/v3.1/name/${pais}`);
+      setStatus('pais-status', res.status);
+      const data = await res.json();
+      if (!res.ok) { setResponse('pais-response', data); return; }
+      const d = data[0];
+      setResponse('pais-response', { nombre_oficial:d.name.official, capital:d.capital?.[0]||'N/A', region:d.region, subregion:d.subregion, poblacion:d.population.toLocaleString(), moneda:Object.values(d.currencies||{})[0]?.name||'N/A', codigo_moneda:Object.keys(d.currencies||{})[0]||'N/A', idiomas:Object.values(d.languages||{}).join(', '), zona_horaria:d.timezones?.[0]||'N/A' });
+    } catch(e) { setStatus('pais-status',500); setResponse('pais-response',{error:e.message}); }
+  }
+
+  async function crearPedido() {
+    const body = { cliente:document.getElementById('post-cliente').value, producto:document.getElementById('post-producto').value, precio_soles:parseFloat(document.getElementById('post-precio').value), direccion_entrega:document.getElementById('post-direccion').value, estado:'pendiente', fecha:new Date().toISOString() };
+    setLoading('post-response','post-status');
+    try {
+      const res = await fetch('https://jsonplaceholder.typicode.com/posts', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      setStatus('post-status', res.status);
+      const data = await res.json();
+      setResponse('post-response', { solicitud_enviada:body, respuesta_servidor:{ id_generado:data.id, estado:'confirmado', mensaje:'Pedido registrado correctamente' } });
+    } catch(e) { setStatus('post-status',500); setResponse('post-response',{error:e.message}); }
+  }
+</script>
+</body>
+</html>
